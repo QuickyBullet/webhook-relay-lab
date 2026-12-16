@@ -1,0 +1,7 @@
+evt-01  queued
+evt-01  duplicate
+evt-02  duplicate
+HTTP 503  pending
+restart   idle
+HTTP 200  sent
+2 HTTP attempts / 1 destination row
