@@ -60,4 +60,4 @@ This is a single-source prototype. The inbound event is passed directly to Pytho
 
 A deployment would need the provider’s signature format, a persistent receiver, key management, monitoring, a dead-letter review process and provider-specific retry rules. Refunds and updates would require their own event model.
 
-Independent portfolio demonstration developed with AI assistance. All examples are synthetic.
+This independent demo uses fictional data.
