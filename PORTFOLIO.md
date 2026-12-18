@@ -1,8 +1,18 @@
-# Python and JavaScript automation projects
+# Python automation, spreadsheet cleanup and API repairs
 
-A customer clicks twice. An order API cuts out halfway through an export. Two stores send overlapping sales files. What ends up in your records?
+**Which sales total would you send to your accountant — $500,000 or $490,000?**
 
-Choose a problem below to inspect the result on GitHub. Each example uses fictional data and includes runnable code and automated tests.
+In my [sales report demo](https://github.com/QuickyBullet/ledger-match/tree/main/projects/sales-report-reconciler), five exports contain 50,000 rows at $10 each. The last file repeats 1,000 sales. The correct total is **$490,000**. Choose **Try 50,000 rows** in the offline dashboard to see why.
+
+## Three checks you can make in a minute
+
+| If you’re worried about… | Open this result | What to look for |
+|---|---|---|
+| Losing a real sale when deleting duplicates | [Sales audit](https://github.com/QuickyBullet/ledger-match/blob/main/projects/sales-report-reconciler/examples/audit.csv) | T-102 repeats at $25.50 and counts once. T-106 has two different amounts. Both stay visible for review. |
+| Overwriting stock for the wrong product | [Stock preview](https://github.com/QuickyBullet/contact-import-check/blob/main/projects/inventory-import-preflight/examples/decisions.csv) | `0074` and `74` stay separate. Two conflicting quantities for BAG-01 are held. |
+| A customer submitting a form twice | [Receipt log](https://github.com/QuickyBullet/contact-import-check/blob/main/projects/lead-form-receipt-check/examples/trace.txt) | The first reply fails. The retry returns receipt R-1. The saved count stays at one. |
+
+These are independent projects with fictional data. Each includes runnable code and tests. For a similar job, I can deliver a corrected file or script, a list of exceptions and a check you can repeat the next time the data changes.
 
 ## Sales and inventory
 
