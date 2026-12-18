@@ -6,6 +6,12 @@ A sales system saves an order, but its response fails. Retrying blindly could cr
 
 **[See the execution trace](examples/trace.txt)** · [Relay and schema](relay.py) · [HTTP receiver](demo.py) · [Tests](test_relay.py)
 
+## What this means for your integration
+
+A webhook that says “retry” is not enough if the first attempt already changed a customer record. This demonstration shows a way to investigate duplicate-event bugs, make retries observable, and test failure recovery before changing a live workflow. The sample is a reproducible proof, not a claim about a deployed client system.
+
+**Verified locally:** all 12 unit and integration tests passed on Python 3.13, including an HTTP receiver that deliberately fails after saving the order.
+
 ## Reproduce the failure
 
 Use Python 3.11 or newer from the repository root. No account, API token or third-party package is needed. The receiver listens on an ephemeral port on `127.0.0.1` for the duration of the demo.
