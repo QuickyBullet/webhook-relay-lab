@@ -4,6 +4,10 @@
 
 In my [sales report demo](https://github.com/QuickyBullet/ledger-match/tree/main/projects/sales-report-reconciler), five exports contain 50,000 rows at $10 each. The last file repeats 1,000 sales. The correct total is **$490,000**. Choose **Try 50,000 rows** in the offline dashboard to see why.
 
+## Did anything go missing after the import?
+
+[Compare two CSV exports offline](projects/compare-exports). In the **50,000 rows** sample, the rows are in reverse order. One stock count changed from 4 to 9. The checker finds it and shows both row numbers. Try **Contacts** to see why a shared email can hide a missing person.
+
 ## Three checks you can make in a minute
 
 | If you’re worried about… | Open this result | What to look for |
