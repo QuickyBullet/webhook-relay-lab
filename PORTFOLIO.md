@@ -14,6 +14,16 @@ In my [sales report demo](https://github.com/QuickyBullet/ledger-match/tree/main
 
 These are independent projects with fictional data. Each includes runnable code and tests. For a similar job, I can deliver a corrected file or script, a list of exceptions and a check you can repeat the next time the data changes.
 
+## Spreadsheet, reporting and storefront fixes
+
+| What broke? | Runnable example | What the tests verify |
+|---|---|---|
+| A sorted schedule now shows the wrong travel details | [Schedule Join](projects/schedule-join) | All six row orders keep the right notes. An invalid week goes to review. |
+| Survey results include a repeated upload | [Survey Audit](projects/survey-audit) | 50,000 sample rows become 49,000 counted responses and 1,000 flagged repeats. |
+| Quick Add selects the first size automatically | [Cart Variant Check](projects/cart-variant-check) | No silent substitution. Two simultaneous clicks on the same size produce one local request. |
+
+Run these three examples together from the repository root with Python 3.10+ and Node.js 20+ using `python -m unittest -v test_portfolio_examples`. [Check the latest test runs](https://github.com/QuickyBullet/webhook-relay-lab/actions/workflows/checks.yml).
+
 ## Sales and inventory
 
 | Problem | Project | Sample result |

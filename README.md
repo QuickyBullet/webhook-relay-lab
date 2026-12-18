@@ -2,7 +2,7 @@
 
 A sales system saves an order, but its response fails. Retrying blindly could create a second order. This Python demo reproduces the failure over local HTTP and shows how the sender and receiver cooperate to keep a single sale.
 
-**[All eight automation projects](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/PORTFOLIO.md)** · [API Contract Check](projects/api-contract-check) · [Resumable API Export](projects/resumable-api-export)
+**[All 11 automation projects](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/PORTFOLIO.md)** · [API Contract Check](projects/api-contract-check) · [Resumable API Export](projects/resumable-api-export)
 
 ![Three signed deliveries queue one sale. The receiver saves it before an HTTP 503. After a restart the retry succeeds with one stored row.](docs/overview.svg)
 
