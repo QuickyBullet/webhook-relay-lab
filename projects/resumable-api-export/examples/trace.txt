@@ -1,0 +1,5 @@
+First run stops: HTTP 503
+Saved checkpoint: page2; 2 rows saved
+Resume: 2 pages, 2 new, 1 replay skipped
+Final export: 4 unique orders
+Page calls: start -> page2 -> page2 -> page3

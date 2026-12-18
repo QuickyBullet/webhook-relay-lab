@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "required": ["order_id", "total_cents", "status", "items"],
+  "properties": {
+    "order_id": {"type": "string"},
+    "total_cents": {"type": "integer"},
+    "status": {"type": "string", "enum": ["paid", "pending", "refunded"]},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sku", "quantity"],
+        "properties": {
+          "sku": {"type": "string"},
+          "quantity": {"type": "integer"}
+        }
+      }
+    }
+  }
+}

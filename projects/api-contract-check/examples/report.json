@@ -1,0 +1,26 @@
+[
+  {
+    "file": "examples/healthy.json",
+    "violations": []
+  },
+  {
+    "file": "examples/regression.json",
+    "violations": [
+      {
+        "path": "/items/0/sku",
+        "code": "MISSING",
+        "message": "Required property is missing"
+      },
+      {
+        "path": "/status",
+        "code": "ENUM",
+        "message": "Value is outside the contract's allowed set"
+      },
+      {
+        "path": "/total_cents",
+        "code": "TYPE",
+        "message": "Expected integer, got string"
+      }
+    ]
+  }
+]

@@ -1,0 +1,5 @@
+PASS  examples/healthy.json  (0 violations)
+FAIL  examples/regression.json  (3 violations)
+  MISSING /items/0/sku: Required property is missing
+  ENUM    /status: Value is outside the contract's allowed set
+  TYPE    /total_cents: Expected integer, got string
