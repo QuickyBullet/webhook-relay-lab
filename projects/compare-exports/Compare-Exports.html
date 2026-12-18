@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>What changed? · Offline CSV comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#162e35;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1130px;margin:auto;padding:32px 22px}header,section,footer{margin-bottom:24px}header{border-top:4px solid #087667;padding-top:14px}
+h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.055em;line-height:1.12;margin:15px 0 10px}h2{font-size:20px;letter-spacing:-.02em;margin:0}
+p{margin:6px 0 15px;color:#45616a}strong{font-weight:680}small{font-size:13px;color:#42606b}
+.tag{font-size:12px;letter-spacing:.14em;font-weight:750;color:#086359}.box{background:white;padding:22px;border:1px solid #d7e1e0;border-radius:15px}
+input,select,button{font:inherit;color:inherit;min-width:0;background:white;border:1px solid #aebfbe;padding:9px 13px;border-radius:8px}
+label{font-size:14px;font-weight:630;min-width:0}label input,label select{display:block;margin-top:6px;width:100%;font-weight:400}
+button{cursor:pointer;font-weight:620}button:hover{background:#e4f4ef}button:disabled{opacity:.55;cursor:default}
+button.primary,button[aria-pressed=true]{background:#075d53;color:white;border-color:#075d53}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spaced{justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}
+.metrics{margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}.metrics button{text-align:left;padding:9px 12px;border-color:#ccd9db}.metrics b{display:block;font-size:24px}
+.scroll{overflow:auto;max-height:530px;margin:15px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px;border-bottom:1px solid #dae2e2;max-width:265px;overflow-wrap:anywhere;white-space:pre-wrap}th{position:sticky;top:0;background:#edf3f4}tr:hover{background:#f5fafa}
+td:first-child{font-weight:720}tr[data-state=Changed] td:first-child{color:#1247a8}tr[data-state=Review] td:first-child,tr[data-state=Missing] td:first-child,#error{color:#a43813}
+#summary{font-size:16px;font-weight:640;margin-top:15px}#error:empty{display:none}#search{max-width:100%}footer{font-size:14px;color:#45616a}
+@media(max-width:600px){main{padding:18px 12px}.box{padding:15px}.grid{grid-template-columns:1fr}td,th{min-width:100px}button{font-size:14px}}
+</style></head>
+<body><main><header>
+<div class="bar spaced"><span class="tag">CSV COMPARISON</span><small>Runs on this device · No uploads</small></div>
+<h1>What changed between exports?</h1>
+<p>Match rows by ID, even if someone sorted the sheet. Find a missing order, a stock change or a lost contact.</p>
+<div class="bar"><strong>Try a sample</strong><button id="sales">Sales</button><button id="stock">Inventory</button><button id="crm">Contacts</button><button id="stress">50,000 rows</button></div>
+</header>
+<section class="box"><div class="bar spaced"><h2>Compare your own files</h2><button id="clear">Clear data</button></div>
+<p>Choose two UTF-8 CSVs with a shared ID and a value to check. Each file can have up to 50,000 rows, 50 columns and 25 MB.</p>
+<div class="grid"><label>Before<input type="file" id="before" accept=".csv,text/csv"></label><label>After<input type="file" id="after" accept=".csv,text/csv"></label></div>
+<div class="grid"><label>Match on<select id="key"></select></label><label>Check this field<select id="field"></select></label></div>
+<div class="bar spaced"><small id="origin"></small><button class="primary" id="run">Compare files</button></div>
+<p role="alert" id="error"></p></section>
+<section class="box" id="report" hidden>
+<div class="bar spaced"><h2>Comparison report</h2><button id="download">Download filtered CSV</button></div>
+<div id="summary" aria-live="polite"></div><div class="metrics" id="metrics"></div>
+<div class="bar spaced"><input id="search" type="search" placeholder="Find an ID or value" aria-label="Find an ID or value"><small id="range"></small></div>
+<div class="scroll"><table><thead><tr><th>Status</th><th id="keyName">ID</th><th>Before</th><th>After</th><th>Old row</th><th>New row</th><th>Why</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="bar spaced"><button id="prev">Previous</button><small>Row 1 is the header. A dash means no row.</small><button id="next">Next</button></div>
+</section>
+<footer><strong>How to read the check</strong><p>Each ID gets one result. Blank IDs each get their own review row. Repeated IDs stay together for review. Values are compared as text, so 0074 and 74 stay separate. The download includes every filtered page. A missing row means it wasn't in the second file. Check the export filters before drawing conclusions.</p>
+<p>Only the selected column is checked. Import the report as text in your spreadsheet to keep leading zeros. An apostrophe protects values that could run as formulas. This tool never writes to your store or CRM.</p></footer></main>
+<script>
+// CSV records keep their original strings. Record 1 is the header.
+function parseCsv(text) {
+  if (typeof text !== 'string') throw new Error('Choose a text CSV file.');
+  if (text.includes('\0')) throw new Error('Save the file as a UTF-8 CSV and try again.');
+  let i = text.startsWith('\uFEFF') ? 1 : 0;
+  if (i === text.length) throw new Error('The file is empty. Include a header row.');
+  const rows = [];
+  let headers;
+  while (i < text.length) {
+    const row = [], n = headers ? rows.length + 2 : 1;
+    if (n > 50001) throw new Error('Use up to 50,000 data rows per file.');
+    for (;;) {
+      if (row.length === 50) throw new Error('Use up to 50 columns per file.');
+      let value = '';
+      if (text[i] === '"') {
+        i++;
+        for (;;) {
+          const end = text.indexOf('"', i);
+          if (end < 0) throw new Error(`Missing closing quote in record ${n}.`);
+          value += text.slice(i, end);
+          i = end + 1;
+          if (text[i] !== '"') break;
+          value += '"';
+          i++;
+        }
+        if (i < text.length && !',\r\n'.includes(text[i]))
+          throw new Error(`Unexpected text after a closing quote in record ${n}.`);
+      } else {
+        const start = i;
+        while (i < text.length && !',\r\n'.includes(text[i])) {
+          if (text[i] === '"') throw new Error(`Unexpected quote in record ${n}.`);
+          i++;
+        }
+        value = text.slice(start, i);
+      }
+      row.push(value);
+      if (text[i] !== ',') break;
+      i++;
+    }
+    if (text[i] === '\r') i++;
+    if (text[i] === '\n') i++;
+    if (!headers) {
+      const names = row.map(s => s.trim());
+      if (names.includes('')) throw new Error('Give every column a name.');
+      if (new Set(names).size !== names.length) throw new Error('Give each column a unique name.');
+      headers = row;
+    } else {
+      if (row.length !== headers.length)
+        throw new Error(`Record ${n} has ${row.length} columns. Expected ${headers.length}.`);
+      rows.push(row);
+    }
+  }
+  return {headers, rows};
+}
+
+function compareCsv(before, after, key, column) {
+  if (key === column) throw new Error('Choose a different column for the value.');
+  const groups = new Map();
+  function index(file, side) {
+    const k = file.headers.indexOf(key), c = file.headers.indexOf(column);
+    if (k < 0 || c < 0) throw new Error('Choose two columns that appear in both files.');
+    file.rows.forEach((row, i) => {
+      const id = row[k];
+      // A blank ID is never evidence that two rows belong together.
+      const lookup = id.trim() ? id : Symbol();
+      if (!groups.has(lookup)) groups.set(lookup, {id, left: [], right: []});
+      groups.get(lookup)[side].push({value: row[c], number: i + 2});
+    });
+  }
+  index(before, 'left');
+  index(after, 'right');
+  const values = list => list.length > 1
+    ? JSON.stringify(list.map(x => x.value)) : list[0]?.value ?? '';
+  const refs = list => list.map(x => x.number).join(',');
+  const results = [];
+  for (const {id, left, right} of groups.values()) {
+    const a = values(left), b = values(right);
+    let status, reason;
+    if (!id.trim()) {
+      status = 'Review';
+      reason = 'Missing ID. Check this row by hand.';
+    } else if (left.length > 1 || right.length > 1) {
+      status = 'Review';
+      reason = `Repeated ID. ${left.length} before, ${right.length} after. No rows paired.`;
+    } else if (!left.length) {
+      status = 'Added'; reason = 'Only in the new file.';
+    } else if (!right.length) {
+      status = 'Missing'; reason = 'Only in the old file.';
+    } else if (a !== b) {
+      status = 'Changed'; reason = 'The selected value changed.';
+    } else {
+      status = 'Unchanged'; reason = 'The selected value matches.';
+    }
+    results.push({status, id, before: a, after: b,
+      sourceBefore: refs(left), sourceAfter: refs(right), reason});
+  }
+  return results;
+}
+
+function exportCsv(results) {
+  const fields = ['status', 'id', 'before', 'after', 'sourceBefore', 'sourceAfter', 'reason'];
+  function quote(value) {
+    let s = String(value ?? '');
+    // Quoting alone doesn't stop a spreadsheet from running formulas.
+    if (/^[\s\u0000-\u001f\u200b-\u200f]*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return [fields.join(','), ...results.map(r => fields.map(k => quote(r[k])).join(','))]
+    .join('\r\n') + '\r\n';
+}
+
+const $=id=>document.getElementById(id);
+const demos={
+ sales:['Sales','order,amount\nA-21,30.00\nA-22,90.00\nA-23,48.00\nA-24,21.00','order,amount\nA-23,48.00\nA-21,35.00\nA-22,90.00\nA-22,90.00\nA-25,16.00'],
+ stock:['Inventory','sku,stock\n0074,12\n74,7\nBAG-01,4\nTEE-M,2','sku,stock\n74,7\nBAG-01,4\nBAG-01,9\n0074,0\nCAP,6'],
+ crm:['Contacts','contact_id,email\nSam,team@example.org\nJamie,team@example.org\nLee,old@example.org','contact_id,email\nSam,team@example.org\nLee,new@example.org\nKai,kai@example.org']
+};
+let pair,report=[],visible=[],filter='',page=0,ticket=0;
+const limit=60,states=['Changed','Missing','Added','Review','Unchanged'];
+function reset(clearFiles=true){
+ ticket++;pair=null;report=[];visible=[];$('search').value='';$('keyName').textContent='ID';$('metrics').replaceChildren();$('summary').textContent='';$('results').replaceChildren();$('report').hidden=true;$('run').disabled=true;
+ for(const n of ['key','field'])$(n).replaceChildren();
+ if(clearFiles)for(const n of ['before','after'])$(n).value='';
+ $('error').textContent='';$('origin').textContent='Choose two files or a sample.';
+}
+function load(a,b,source){
+ const common=a.headers.filter(n=>b.headers.includes(n));
+ if(common.length<2)throw Error('Both files need two matching column names. Check the header rows.');
+ pair=[a,b];
+ for(const name of ['key','field'])for(const h of common)$(name).add(new Option(h,h));
+ $('field').selectedIndex=1;$('origin').textContent=source+' · '+a.rows.length.toLocaleString('en-US')+' before / '+b.rows.length.toLocaleString('en-US')+' after';$('run').disabled=false;
+}
+function compare(){
+ $('report').hidden=true;$('error').textContent='';
+ try{
+ report=compareCsv(...pair,$('key').value,$('field').value);
+ const counts=Object.fromEntries(states.map(n=>[n,0]));
+ for(const row of report)counts[row.status]++;
+ report.sort((a,b)=>states.indexOf(a.status)-states.indexOf(b.status));
+ $('metrics').replaceChildren();filter='';$('search').value='';$('keyName').textContent=$('key').value;
+ $('summary').textContent=$('field').value+' · '+(report.length-counts.Unchanged).toLocaleString('en-US')+' differences or items to review';
+ for(const name of ['',...states]){
+ const bt=document.createElement('button'),num=document.createElement('b');bt.textContent=name||'All';num.textContent=(name?counts[name]:report.length).toLocaleString('en-US');bt.append(num);
+ bt.onclick=()=>{filter=name;refresh()};bt.dataset.kind=name;$('metrics').append(bt);
+ }
+ $('report').hidden=false;refresh();
+ }catch(e){$('error').textContent=e.message}
+}
+function refresh(){
+ for(const b of $('metrics').children)b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
+ const q=$('search').value.toLowerCase();page=0;
+ visible=report.filter(r=>(!filter||r.status===filter)&&(!q||[r.id,r.before,r.after].some(s=>s.toLowerCase().includes(q))));draw();
+}
+function draw(){
+ const start=page*limit;$('results').replaceChildren();
+ for(const r of visible.slice(start,start+limit)){
+ const tr=$('results').insertRow();tr.dataset.state=r.status;
+ for(const value of [r.status,r.id||'(blank)',r.sourceBefore?r.before||'(blank)':'—',r.sourceAfter?r.after||'(blank)':'—',r.sourceBefore||'—',r.sourceAfter||'—',r.reason])tr.insertCell().textContent=value;
+ }
+ $('range').textContent=visible.length?(start+1)+'–'+Math.min(start+limit,visible.length)+' of '+visible.length:'No matching rows';
+ $('prev').disabled=!page;$('next').disabled=start+limit>=visible.length;$('download').disabled=!visible.length;
+}
+for(const [id,[name,a,b]] of Object.entries(demos))$(id).onclick=()=>{reset();load(parseCsv(a),parseCsv(b),name+' sample');compare()};
+$('stress').onclick=()=>{
+ reset();const rows=Array.from({length:50000},(_,i)=>['SKU-'+(i+1),'4']);const changed=rows.slice().reverse();changed[0]=['SKU-50000','9'];
+ const headers=['sku','stock'];load({headers,rows},{headers,rows:changed},'Inventory sample');compare();
+};
+async function read(file){
+ if(file.size>25e6)throw Error('Each file can be up to 25 MB.');
+ return parseCsv(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+}
+async function pick(){
+ reset(false);const n=ticket,a=$('before').files[0],b=$('after').files[0];if(!a||!b)return;
+ $('origin').textContent='Reading files…';
+ try{const files=await Promise.all([read(a),read(b)]);if(n===ticket)load(...files,'Your files')}
+ catch(e){if(n===ticket){$('origin').textContent='Check the files.';$('error').textContent=e.message}}
+}
+$('before').onchange=$('after').onchange=pick;
+$('field').onchange=$('key').onchange=()=>{$('report').hidden=true};
+$('run').onclick=compare;$('clear').onclick=()=>reset();$('search').oninput=refresh;
+$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
+$('download').onclick=()=>{
+ const href=URL.createObjectURL(new Blob(['\uFEFF',exportCsv(visible)],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=href;link.download='comparison-'+(filter||'all')+'.csv';link.click();
+ setTimeout(()=>URL.revokeObjectURL(href),1500);
+};
+$('stock').onclick();
+</script></body></html>
