@@ -9,7 +9,7 @@ This Python CLI identifies those three regressions before a downstream consumer 
 | [Healthy order](examples/healthy.json) | Pass — including a new optional field |
 | [Changed order](examples/regression.json) | Fail — wrong amount type, unknown status, missing SKU |
 
-[Browse all eight projects](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/PORTFOLIO.md) · [Automated checks](https://github.com/QuickyBullet/webhook-relay-lab/actions/workflows/api-contract-check.yml)
+[Browse the full project portfolio](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/PORTFOLIO.md) · [Automated checks](https://github.com/QuickyBullet/webhook-relay-lab/actions/workflows/api-contract-check.yml)
 
 ## See it fail safely
 
