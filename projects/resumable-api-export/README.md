@@ -4,7 +4,7 @@ You need all the orders from a paginated API, not just the first page. If page t
 
 This Python demonstration writes each page and its continuation cursor to SQLite in one transaction. It resumes from the last committed checkpoint, skips exact repeated order IDs, and stops before overwriting a conflicting order. A partial run cannot produce a supposedly complete CSV.
 
-[Browse all eight projects](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/PORTFOLIO.md) · [Automated checks](https://github.com/QuickyBullet/webhook-relay-lab/actions/workflows/resumable-api-export.yml)
+[Browse the full project portfolio](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/PORTFOLIO.md) · [Automated checks](https://github.com/QuickyBullet/webhook-relay-lab/actions/workflows/resumable-api-export.yml)
 
 ## Real loopback demo
 
