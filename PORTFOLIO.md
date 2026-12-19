@@ -1,6 +1,16 @@
-# Python automation, spreadsheet cleanup and API repairs
+# Excel and Google Sheets automation for sales and inventory
 
-**Which sales total would you send to your accountant — $500,000 or $490,000?**
+**Your store says $800. Your spreadsheet says $830. Which line explains the extra $30?**
+
+In my [weekly sales demo](projects/weekly-sales), the same order has two real items and a repeated $30 line. The script keeps both items, skips the extra line and saves the week once. Running the import again leaves this week's $800 and last week's $680 unchanged. I tested the Google Apps Script locally with simulated Sheets services and fictional orders.
+
+| What needs fixing? | See the check |
+|---|---|
+| The weekly report counts a repeat | [Two weeks of sales and a repeat import](projects/weekly-sales) |
+| Stock counts disagree across exports | [Conflicting quantities held for review](https://github.com/QuickyBullet/contact-import-check/tree/main/projects/inventory-import-preflight) |
+| An order download stops halfway | [All four orders recovered after a failed request](projects/resumable-api-export) |
+
+## What happens with 50,000 rows?
 
 In my [sales report demo](https://github.com/QuickyBullet/ledger-match/tree/main/projects/sales-report-reconciler), five exports contain 50,000 rows at $10 each. The last file repeats 1,000 sales. The correct total is **$490,000**. Choose **Try 50,000 rows** in the offline dashboard to see why.
 
