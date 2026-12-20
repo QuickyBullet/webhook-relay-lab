@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8>
+    <meta name=viewport content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+    <title>Lead and sales reconciliation</title><style>
+    *{box-sizing:border-box}body{margin:auto;padding:36px 5%;max-width:1200px;color:#152f3d;background:#f7f9f7;
+    font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+    header{color:#056358;letter-spacing:1.6px;text-transform:uppercase;font-size:13px;font-weight:700}
+    h1{font-size:clamp(30px,4vw,48px);margin:10px 0 20px;line-height:1.12;letter-spacing:-1.2px}
+    section{display:grid;grid-template-columns:repeat(4,1fr);background:#153847;color:white;border-radius:12px;overflow:hidden}
+    section div{padding:20px;font-size:15px}strong{display:block;font-size:clamp(23px,3vw,34px)}
+    section div:last-child{background:#006858}h2{font-size:21px;margin:24px 0 8px}
+    article{overflow:auto}table{background:white;width:100%;border-collapse:collapse;font-size:15px}
+    th,td{padding:11px 13px;text-align:right;border-bottom:1px solid #d9e3df;white-space:nowrap}
+    th:first-child,.issues td,.issues th{text-align:left}thead{color:#365866;background:#e6eeec}
+    .issues td:last-child{white-space:normal;min-width:230px}p{max-width:90ch}
+    footer{margin-top:24px;font-size:14px;color:#405968}
+    @media(max-width:780px){section{grid-template-columns:1fr 1fr}section div{padding:12px}}
+    @media print{body{padding:0;print-color-adjust:exact}td,th{font-size:10pt;padding:6px}}
+    </style><header>Independent demo · Fictional records · USD</header><h1>Which leads turned into sales?</h1>
+    <section><div>Won rows, raw<strong>$ 4,800</strong></div><div>Repeated rows<strong>$ 1,000</strong></div><div>Held for review<strong>$ 700</strong></div><div>Matched to source<strong>$ 3,100</strong></div></section><p>Search returned $3.50 in matched sales per ad dollar. Social appeared to return $5.00 until the repeated deal was removed. Its matched return is $2.50.</p>
+    <h2>Sales by recorded lead source</h2><article><table><thead><tr><th>Source</th><th>Ad spend</th>
+    <th>Forms</th><th>In CRM</th><th>Won deals</th><th>Sales</th><th>ROAS</th></tr></thead>
+    <tbody><tr><th>Search</th><td>$ 600</td>
+        <td>3</td><td>3</td><td>2</td>
+        <td>$ 2,100</td><td>3.50×</td></tr><tr><th>Social</th><td>$ 400</td>
+        <td>3</td><td>2</td><td>1</td>
+        <td>$ 1,000</td><td>2.50×</td></tr></tbody></table></article>
+    <h2>Records to check</h2><article><table class=issues><thead><tr><th>ID</th><th>Finding</th>
+    <th>Next check</th></tr></thead><tbody><tr><td>L06</td><td>Form missing in CRM</td><td>Check the form handoff and export window.</td></tr><tr><td>L07</td><td>CRM lead without form</td><td>Check referrals or other intake channels.</td></tr><tr><td>D03</td><td>Repeated won deal</td><td>Count at most once. Remove 1 extra row(s) from the sum.</td></tr><tr><td>D04</td><td>Unmatched won deal</td><td>Check lead L07 in both exports before assigning revenue.</td></tr></tbody></table></article>
+    <footer>ROAS divides matched won deal value by ad spend. A dash means zero spend.
+    Won deals are bookings, not cash collections. One lead may have several deals. This check uses the source recorded on the form.
+    It cannot prove what caused a sale. No source records were changed.</footer></html>
