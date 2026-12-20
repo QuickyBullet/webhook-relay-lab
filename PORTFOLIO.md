@@ -1,14 +1,21 @@
-# Excel and Google Sheets automation for sales and inventory
+# Sales reporting, CRM data checks and API repairs
+
+**Which ad channel brought in more sales per dollar?** In my [lead-to-sale check](projects/lead-to-sale), a repeated $1,000 deal made Social look like it returned $5 per dollar. With the duplicate removed, Social showed $2.50 and Search showed $3.50. Another $700 stayed under review because the lead source was missing.
+
+I build repeatable checks for sales teams and online stores. Start with an export, see the rows that need attention and agree on a test before changing a live system. All examples here use fictional data.
+
+| Problem | What you can inspect |
+|---|---|
+| The CRM and form totals agree but different leads appear | [Compare IDs, spot the missing handoff and check booked sales](projects/lead-to-sale) |
+| A broken API sync leaves orders out | [Resume a failed download without duplicating orders](projects/resumable-api-export) |
+| Two inventory exports disagree | [Hold conflicting quantities for review](https://github.com/QuickyBullet/contact-import-check/tree/main/projects/inventory-import-preflight) |
+| Weekly totals change after importing the same file twice | [Save each week once in Google Sheets](projects/weekly-sales) |
+
+## Weekly reporting in Excel and Google Sheets
 
 **Your store says $800. Your spreadsheet says $830. Which line explains the extra $30?**
 
 In my [weekly sales demo](projects/weekly-sales), the same order has two real items and a repeated $30 line. The script keeps both items, skips the extra line and saves the week once. Running the import again leaves this week's $800 and last week's $680 unchanged. I tested the Google Apps Script locally with simulated Sheets services and fictional orders.
-
-| What needs fixing? | See the check |
-|---|---|
-| The weekly report counts a repeat | [Two weeks of sales and a repeat import](projects/weekly-sales) |
-| Stock counts disagree across exports | [Conflicting quantities held for review](https://github.com/QuickyBullet/contact-import-check/tree/main/projects/inventory-import-preflight) |
-| An order download stops halfway | [All four orders recovered after a failed request](projects/resumable-api-export) |
 
 ## What happens with 50,000 rows?
 
