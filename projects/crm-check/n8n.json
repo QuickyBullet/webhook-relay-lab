@@ -1,0 +1,70 @@
+{
+  "name": "Which leads missed the CRM?",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Run sample",
+      "id": "1970ea20-a3ea-4891-9804-ead2e9dbd160",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "name": "Sample IDs",
+      "id": "1970ea20-a3ea-4891-9804-ead2e9dbd161",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\"form_ids\":\"[\\\"L01\\\",\\\"L02\\\",\\\"L03\\\",\\\"L04\\\",\\\"L05\\\",\\\"L06\\\"]\",\"crm_ids\":\"[\\\"L01\\\",\\\"L02\\\",\\\"L03\\\",\\\"L04\\\",\\\"L05\\\",\\\"L07\\\"]\"}}];"
+      }
+    },
+    {
+      "name": "Compare lead IDs",
+      "id": "1970ea20-a3ea-4891-9804-ead2e9dbd162",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nif (rows.length !== 1) throw new Error('Supply one batch');\nconst batch = rows[0].json;\nconst parseIds = (value) => {\n  const rows = JSON.parse(value);\n  if (!Array.isArray(rows) || !rows.length || rows.length > 5000 ||\n      rows.some(id => typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(id)))\n    throw new Error('Expected 1 to 5000 valid text IDs per source');\n  const ids = new Set(rows);\n  if (ids.size !== rows.length) throw new Error('Duplicate ID within one source');\n  return ids;\n};\nconst forms = parseIds(batch.form_ids);\nconst crm = parseIds(batch.crm_ids);\nconst missing = [...forms].filter(id => !crm.has(id)).sort();\nconst extra = [...crm].filter(id => !forms.has(id)).sort();\nconst result = {\n  status: missing.length || extra.length ? 'REVIEW' : 'MATCH',\n  matched: forms.size - missing.length,\n  missing_in_crm: missing.length, crm_only: extra.length,\n  check_form_ids: missing.slice(0, 10).join(', '),\n  check_crm_ids: extra.slice(0, 10).join(', ')\n};\nreturn [{json: result}];"
+      }
+    }
+  ],
+  "connections": {
+    "Run sample": {
+      "main": [
+        [
+          {
+            "node": "Sample IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample IDs": {
+      "main": [
+        [
+          {
+            "node": "Compare lead IDs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

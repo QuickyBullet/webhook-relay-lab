@@ -4,6 +4,8 @@ A sales system saves an order, but its response fails. Retrying blindly could cr
 
 **[Sales and inventory automation portfolio](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/PORTFOLIO.md)** · [Weekly sales](projects/weekly-sales) · [API Contract Check](projects/api-contract-check) · [Resumable API Export](projects/resumable-api-export)
 
+[CRM contact check](projects/crm-check) · [Watch the webhook test walkthrough](https://raw.githubusercontent.com/QuickyBullet/webhook-relay-lab/main/docs/Webhook-Recovery.mp4)
+
 ![Three signed deliveries queue one sale. The receiver saves it before an HTTP 503. After a restart the retry succeeds with one stored row.](docs/overview.svg)
 
 **[See the execution trace](examples/trace.txt)** · [Relay and schema](relay.py) · [HTTP receiver](demo.py) · [Tests](test_relay.py)

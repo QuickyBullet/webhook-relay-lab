@@ -2,10 +2,13 @@
 
 **Which ad channel brought in more sales per dollar?** In my [lead-to-sale check](projects/lead-to-sale), a repeated $1,000 deal made Social look like it returned $5 per dollar. With the duplicate removed, Social showed $2.50 and Search showed $3.50. Another $700 stayed under review because the lead source was missing.
 
+**25-second walkthroughs**  ·  [Where did the missing lead go?](https://raw.githubusercontent.com/QuickyBullet/webhook-relay-lab/main/docs/CRM-Sales-Audit.mp4)  ·  [Did a retry create a second sale?](https://raw.githubusercontent.com/QuickyBullet/webhook-relay-lab/main/docs/Webhook-Recovery.mp4)
+
 I build repeatable checks for sales teams and online stores. Start with an export, see the rows that need attention and agree on a test before changing a live system. All examples here use fictional data.
 
 | Problem | What you can inspect |
 |---|---|
+| A lead goes missing during a CRM sync | [Retry the failed page and compare IDs in n8n, Make and Zapier code examples](projects/crm-check) · Tested locally with simulated platform inputs |
 | The CRM and form totals agree but different leads appear | [Compare IDs, spot the missing handoff and check booked sales](projects/lead-to-sale) |
 | A broken API sync leaves orders out | [Resume a failed download without duplicating orders](projects/resumable-api-export) |
 | Two inventory exports disagree | [Hold conflicting quantities for review](https://github.com/QuickyBullet/contact-import-check/tree/main/projects/inventory-import-preflight) |
@@ -67,6 +70,10 @@ Run these three examples together from the repository root with Python 3.10+ and
 | The order export stops on page two | [Resumable API Export](https://github.com/QuickyBullet/webhook-relay-lab/tree/main/projects/resumable-api-export) | [Recovery trace](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/projects/resumable-api-export/examples/trace.txt) · Four unique orders recovered without requesting page one again |
 | A provider changes its response format | [API Contract Check](https://github.com/QuickyBullet/webhook-relay-lab/tree/main/projects/api-contract-check) | [Three violations](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/projects/api-contract-check/examples/trace.txt) · Missing SKU, unexpected status and a total sent as text |
 | A webhook retries an order already saved | [Webhook Relay Lab](https://github.com/QuickyBullet/webhook-relay-lab) | [Delivery trace](https://github.com/QuickyBullet/webhook-relay-lab/blob/main/examples/trace.txt) · Two HTTP attempts, one stored sale |
+
+## Weekly reports for agencies
+
+I can check a client’s sales exports each week and give you an unbranded summary to forward. You get the total, the rows that need a second look and a short note on what changed. We agree on the source files and counting rules before the first run.
 
 ## Have a similar workflow?
 
