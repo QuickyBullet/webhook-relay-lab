@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>First visit · A dinner for 12</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f1ea;color:#1b2840;font:16px/1.5 'Segoe UI',Arial,sans-serif}
+main{max-width:750px;margin:auto;padding:clamp(18px,5vw,46px) 17px}
+header,.bar,.tools{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin-bottom:18px;font-size:14px;color:#485970}
+header b{display:inline-flex;align-items:center;gap:9px;color:#182942}
+header b:before{content:'';width:14px;height:14px;background:#fdc66b;border:4px solid #20334d;border-radius:50%}
+article{background:white;border:1px solid #dadcd8;border-radius:19px;overflow:hidden;box-shadow:0 10px 24px #26374708}
+section{padding:clamp(20px,4vw,34px)}
+.scene{background:#192e48;color:white}
+.bar{font-size:12px;letter-spacing:1.35px;text-transform:uppercase;font-weight:650;color:#ede6d7}
+#progress{display:flex;gap:5px}i{width:27px;height:5px;background:#526478;border-radius:4px}i.on{background:#ffca75}
+h1{font:normal clamp(31px,5vw,44px)/1.1 Georgia,serif;letter-spacing:-1px;margin:20px 0 12px}
+p{margin:0}#prompt{font-size:18px;line-height:1.5;color:#f4f6fc;max-width:560px}
+label{display:block;font-weight:650;font-size:15px;margin:18px 0 5px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #bfcad4;color:#192d46;background:#fbfcfd}
+textarea{resize:vertical;display:block}#report{font-size:15px;line-height:1.55}
+.tools{margin-top:23px}button{cursor:pointer;background:#192e48;color:white;padding:12px 19px;font:600 15px 'Segoe UI',Arial,sans-serif;border:none;border-radius:9px}
+.secondary{background:#edf1f5;color:#192e48}button:hover{background:#305375;color:white}:focus-visible{outline:3px solid #bf7313;outline-offset:2px}
+footer{font-size:13px;color:#526174;padding:16px 5px}#tip{color:#53627a;font-size:14px;margin:0 0 14px}
+[hidden]{display:none!important}@media print{.tools,footer,#tip{display:none}article{border:none;box-shadow:none}#report{height:24cm}.scene{color:#222;background:#fff}#prompt,.bar{color:#222}}
+</style>
+</head>
+<body>
+<main>
+<header><b>First visit</b><span>Event planning · Fictional test</span></header>
+<article>
+<section class="scene"><div class="bar"><span id="count"></span><span id="progress" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<h1 id="title" tabindex="-1"></h1><p id="prompt"></p></section>
+<section>
+<div id="fields">
+<label for="first">Where did you look first?</label><input id="first" autocomplete="off" placeholder="Use the words you saw in the app.">
+<label for="outcome">How did it go?</label>
+<select id="outcome"><option value="">Choose an outcome</option><option>Easy on the first try</option><option>Finished after a detour</option><option>Needed help</option><option>Could not finish</option><option>Not tested</option></select>
+<label for="notes">What felt easy or made you pause?</label>
+<textarea id="notes" rows="3" placeholder="What did you expect? What happened? What would you change?"></textarea>
+</div>
+<div id="result" hidden>
+<p id="tip">Select the report to copy it. You can go back and edit your notes.</p>
+<textarea id="report" rows="14" readonly aria-label="Your first visit report"></textarea>
+</div>
+<div class="tools"><button class="secondary" id="back" type="button">Back</button><button id="next" type="button"></button></div>
+</section>
+</article>
+<footer>Use the app’s test space and fictional details only. This card sends nothing. Copy your notes before closing or refreshing it.</footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const tasks=[
+  ['A dinner for 12','Plan a birthday dinner for 12 on Friday, March 12, 2027, at 7 pm. Use the app as you would on your own.'],
+  ['The restaurant just called','The table is available on Saturday, March 13 instead. Move the dinner to Saturday. Everything else stays the same.'],
+  ['A friend asks for the details','Leave the event and find it again. What day and time would you tell your friend? Where did you check?']
+];
+const keys=['first','outcome','notes'];
+let step=0;
+const answers=tasks.map(()=>({first:'',outcome:'',notes:''}));
+function save(){if(step<tasks.length) for(const key of keys) answers[step][key]=byId(key).value.trim()}
+function report(){
+  const rows=['FIRST VISIT · Fictional birthday dinner','A date change from Friday to Saturday'];
+  tasks.forEach(([name],i)=>{
+    const a=answers[i];
+    rows.push('',name,a.outcome||'Not recorded','First move — '+(a.first||'Not recorded'),'Notes — '+(a.notes||'Not recorded'));
+  });
+  rows.push('','Check after reopening','The scenario calls for one dinner on Saturday, March 13, 2027 at 7 pm. The group is still 12. Check only details the app supports.','These are expected details. Use the notes above for what actually happened.');
+  return rows.join('\n');
+}
+function render(){
+  const done=step===tasks.length;
+  const pair=done?['Your first visit','Use these notes to compare your next visit with the first one.']:tasks[step];
+  byId('count').textContent=done?'Report':'Task '+(step+1)+' of '+tasks.length;
+  byId('title').textContent=pair[0];byId('prompt').textContent=pair[1];
+  byId('fields').hidden=done;byId('result').hidden=!done;
+  byId('back').hidden=step===0;
+  byId('next').textContent=done?'Select report':step===2?'See report':'Next task';
+  Array.from(byId('progress').children).forEach((bar,i)=>bar.className=i<=step?'on':'');
+  if(done)byId('report').value=report();else for(const key of keys)byId(key).value=answers[step][key];
+}
+byId('next').onclick=()=>{if(step===tasks.length){byId('report').select();return}save();step++;render();byId('title').focus()};
+byId('back').onclick=()=>{if(!step)return;save();step--;render();byId('title').focus()};
+render();
+</script>
+</body>
+</html>
